@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8-sinf Fizika | Mexanik harakat, grafiklar va masalalar — Interaktiv darslik</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #192444;
+      --text: #eef2ff;
+      --muted: #a5b4fc;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --purple: #c084fc;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 24px 16px 64px;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    header.hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(52, 211, 153, 0.12));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    h1 { font-size: clamp(1.6rem, 3vw, 2.35rem); line-height: 1.25; margin-bottom: 10px; }
+    h2 { font-size: 1.35rem; margin-bottom: 14px; color: var(--accent); }
+    h3 { font-size: 1.08rem; margin-bottom: 8px; color: #fff; }
+
+    p { color: #dbeafe; margin-bottom: 10px; }
+    ul, ol { padding-left: 22px; margin-bottom: 12px; }
+    li { margin-bottom: 6px; color: #e2e8f0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .callout-problem {
+      border-left: 4px solid var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 14px 16px;
+      border-radius: 10px;
+    }
+
+    .callout-misconception {
+      border-left: 4px solid var(--warn);
+      background: rgba(251, 191, 36, 0.08);
+      padding: 14px 16px;
+      border-radius: 10px;
+    }
+
+    .formula-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--accent-2);
+      margin: 10px 0;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .sim-layout { grid-template-columns: 1fr; }
+    }
+
+    canvas {
+      width: 100%;
+      background: #070b16;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: block;
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .telemetry { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-val { font-size: 1.05rem; font-weight: 700; color: #fff; }
+
+    .control-group { margin-bottom: 14px; }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+
+    button {
+      background: var(--accent);
+      color: #06101f;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .narration {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      color: #d1fae5;
+    }
+
+    .problem-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .problem-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(192, 132, 252, 0.18);
+      color: var(--purple);
+      margin-bottom: 8px;
+    }
+
+    details.solution {
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    details.solution summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+
+    .quiz-q {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q label {
+      display: block;
+      margin: 6px 0;
+      cursor: pointer;
+      font-size: 0.94rem;
+    }
+
+    .quiz-result { margin-top: 12px; font-weight: 700; color: var(--accent-2); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">8-SINF FIZIKA • INTERAKTIV DARSLIK</span>
+      <h1>Mexanik harakat, harakat grafiklari va tezlanish</h1>
+      <p>
+        Ushbu darslikda o‘rtacha tezlik, tekis va tekis tezlanuvchan harakat qonunlari,
+        <strong>x(t)</strong> hamda <strong>v(t)</strong> grafiklarni o‘qish ko‘nikmalari va jonli HTML5 Canvas simulyatsiyalar jamlangan.
+      </p>
+    </header>
+
+    <!-- 1. Pedagogik tayanch -->
+    <section class="card">
+      <h2>1. Pedagogik tayanch</h2>
+      <div class="grid-2">
+        <div class="callout-problem">
+          <h3>🎯 Muammoli vaziyat</h3>
+          <p>
+            Avtomobil yo‘lning birinchi yarmida <strong>60 km/soat</strong>, ikkinchi yarmida esa
+            <strong>40 km/soat</strong> tezlik bilan yurdi. Ko‘pchilik o‘quvchilar o‘rtacha tezlikni
+            <code>(60 + 40) / 2 = 50 km/soat</code> deb hisoblaydi. Nima uchun bu javob noto‘g‘ri?
+          </p>
+        </div>
+
+        <div class="callout-misconception">
+          <h3>⚠️ Tipik noto‘g‘ri tushunchalar</h3>
+          <ul>
+            <li><strong>Xato:</strong> O‘rtacha tezlik — tezliklarning o‘rta arifmetigi.<br />
+                <strong>To‘g‘ri:</strong> O‘rtacha tezlik umumiy bosib o‘tilgan yo‘lning umumiy vaqtga nisbatiga teng.</li>
+            <li><strong>Xato:</strong> <code>x(t)</code> grafigi egri chiziq bo‘lsa, jism egri chiziqli trayektoriya bo‘ylab yurgan.<br />
+                <strong>To‘g‘ri:</strong> Parabola ko‘rinishidagi <code>x(t)</code> grafigi to‘g‘ri chiziqli tezlanuvchan harakatni bildiradi.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>🧩 Zarur boshlang‘ich bilimlar va SI birliklari</h3>
+      <ul>
+        <li>Masofa (yo‘l) SI tizimida <strong>metrda (m)</strong>, vaqt <strong>sekundda (s)</strong>, tezlik esa <strong>m/s</strong> da o‘lchanadi.</li>
+        <li><code>1 km/soat = 1000 m / 3600 s = 1/3,6 m/s ≈ 0,28 m/s</code>.</li>
+      </ul>
+
+      <h3>✍️ Ishlangan misol</h3>
+      <p>
+        <strong>Masala:</strong> Velosipedchi <code>120 m</code> yo‘lni <code>20 s</code> da bosib o‘tdi. Uning tezligini m/s va km/soat da toping.
+      </p>
+      <div class="formula-box">
+        1) v = s / t = 120 m / 20 s = 6 m/s<br />
+        2) 6 m/s × 3,6 = 21,6 km/soat
+      </div>
+    </section>
+
+    <!-- 2. Nazariy asoslar -->
+    <section class="card">
+      <h2>2. Asosiy formulalar</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Tekis va o‘rtacha tezlik</h3>
+          <div class="formula-box">
+            x(t) = x₀ + v·t<br />
+            v_o‘r = (s₁ + s₂) / (t₁ + t₂)
+          </div>
+          <p>Yo‘l ikki teng qismga bo‘linganda: <code>v_o‘r = 2·v₁·v₂ / (v₁ + v₂) = 48 km/soat</code>.</p>
+        </div>
+        <div>
+          <h3>Tekis o‘zgaruvchan harakat</h3>
+          <div class="formula-box">
+            v(t) = v₀ + a·t<br />
+            x(t) = x₀ + v₀·t + ½·a·t²
+          </div>
+          <p><code>v(t)</code> grafigi ostidagi yuzaning son qiymati jism bosib o‘tgan yo‘lga teng.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 1-Jonli Canvas simulyatsiya -->
+    <section class="card">
+      <h2>3. 1-simulyatsiya: Aravachaning tezlanuvchan harakati</h2>
+      <p>Boshlang‘ich tezlik va tezlanishni o‘zgartirib, harakat tezligi hamda bosib o‘tilgan yo‘lning o‘zgarishini kuzating.</p>
+
+      <div class="sim-layout">
+        <div>
+          <canvas id="simCanvas" width="640" height="270"></canvas>
+          <div class="telemetry">
+            <div class="stat">
+              <div class="stat-label">Vaqt (t)</div>
+              <div class="stat-val" id="tVal">0.00 s</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Tezlik (v)</div>
+              <div class="stat-val" id="vVal">0.0 m/s</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Yo‘l (s)</div>
+              <div class="stat-val" id="sVal">0.0 m</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Tezlanish (a)</div>
+              <div class="stat-val" id="aVal">2.0 m/s²</div>
+            </div>
+          </div>
+          <div class="narration" id="narrationBox">
+            <strong>Tushuntirish:</strong> Parametrlarni sozlang yoki «Namoyish» tugmasini bosib bosqichma-bosqich tahlilni ko‘ring.
+          </div>
+        </div>
+
+        <div>
+          <div class="control-group">
+            <div class="control-header">
+              <span>Boshlang‘ich tezlik (v₀)</span>
+              <strong id="v0Label">2.0 m/s</strong>
+            </div>
+            <input type="range" id="v0Slider" min="0" max="15" step="0.5" value="2" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span>Tezlanish (a)</span>
+              <strong id="aLabel">2.0 m/s²</strong>
+            </div>
+            <input type="range" id="aSlider" min="-6" max="8" step="0.5" value="2" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span>Simulyatsiya tezligi</span>
+              <strong id="scaleLabel">1.0×</strong>
+            </div>
+            <input type="range" id="scaleSlider" min="0.5" max="2.5" step="0.5" value="1" />
+          </div>
+
+          <div class="btn-row">
+            <button id="toggleBtn">To‘xtatish / Davom</button>
+            <button class="secondary" id="resetBtn">Qayta boshlash</button>
+            <button class="secondary" id="demoBtn">Namoyish</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 2-Jonli Canvas simulyatsiya: x(t) va v(t) grafiklari -->
+    <section class="card">
+      <h2>4. 2-simulyatsiya: Tekis va tezlanuvchan harakat grafiklari — x(t) va v(t)</h2>
+      <p>
+        Ikkita jismni solishtiring: <strong style="color:#38bdf8;">A jism (ko‘k)</strong> o‘zgarmas <code>v_A</code> tezlik bilan tekis harakatlanadi,
+        <strong style="color:#34d399;">B jism (yashil)</strong> esa tinch holatdan <code>a_B</code> tezlanish bilan qo‘zg‘aladi.
+      </p>
+
+      <div class="sim-layout">
+        <div>
+          <canvas id="graphCanvas" width="660" height="390"></canvas>
+          <div class="telemetry">
+            <div class="stat">
+              <div class="stat-label">Vaqt (t)</div>
+              <div class="stat-val" id="gTimeVal">0.0 s</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">A jism yo‘li (x_A)</div>
+              <div class="stat-val" id="gXaVal" style="color:#38bdf8;">0.0 m</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">B jism yo‘li (x_B)</div>
+              <div class="stat-val" id="gXbVal" style="color:#34d399;">0.0 m</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">B jism tezligi (v_B)</div>
+              <div class="stat-val" id="gVbVal">0.0 m/s</div>
+            </div>
+          </div>
+          <div class="narration" id="graphNarration">
+            <strong>Grafik tahlili:</strong> Ko‘k chiziq <code>x(t)</code> da to‘g‘ri chiziq (tekis harakat), yashil chiziq esa parabola (tezlanuvchan harakat) hosil qiladi.
+          </div>
+        </div>
+
+        <div>
+          <div class="control-group">
+            <div class="control-header">
+              <span>A jism tezligi (v_A, tekis)</span>
+              <strong id="vaLabel">8.0 m/s</strong>
+            </div>
+            <input type="range" id="vaSlider" min="2" max="15" step="0.5" value="8" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span>B jism tezlanishi (a_B)</span>
+              <strong id="abLabel">2.0 m/s²</strong>
+            </div>
+            <input type="range" id="abSlider" min="0.5" max="5" step="0.5" value="2" />
+          </div>
+
+          <div class="btn-row">
+            <button id="gToggleBtn">To‘xtatish / Davom</button>
+            <button class="secondary" id="gResetBtn">Noldan boshlash</button>
+            <button class="secondary" id="gCatchBtn">Quvib yetish ssenariysi</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 8-sinf uchun kengaytirilgan masalalar to'plami -->
+    <section class="card">
+      <h2>5. 8-sinf fizika masalalar to‘plami (bosqichma-bosqich yechimlari bilan)</h2>
+
+      <div class="problem-item">
+        <span class="problem-tag">1-masala • Birliklar va tekis harakat</span>
+        <p>
+          Poyezd <code>72 km/soat</code> o‘zgarmas tezlik bilan harakatlanib, uzunligi <code>400 m</code> bo‘lgan ko‘prikdan
+          <code>25 s</code> da to‘liq o‘tib ketdi. Poyezdning uzunligini toping.
+        </p>
+        <details class="solution">
+          <summary>Yechimni ko‘rish</summary>
+          <div class="formula-box">
+            1) v = 72 km/soat = 72 / 3,6 = 20 m/s<br />
+            2) Umumiy bosib o‘tilgan yo‘l: s_um = v · t = 20 m/s · 25 s = 500 m<br />
+            3) Poyezd uzunligi: L_poyezd = s_um - L_ko‘prik = 500 m - 400 m = 100 m
+          </div>
+        </details>
+      </div>
+
+      <div class="problem-item">
+        <span class="problem-tag">2-masala • O‘rtacha tezlik</span>
+        <p>
+          Sayyoh birinchi <code>2 soat</code> davomida <code>5 km/soat</code> tezlik bilan yurdi, keyin <code>1 soat</code> dam oldi
+          va qolgan <code>14 km</code> yo‘lni <code>2 soat</code> da bosib o‘tdi. Sayyohning butun yo‘l davomidagi o‘rtacha tezligini toping.
+        </p>
+        <details class="solution">
+          <summary>Yechimni ko‘rish</summary>
+          <div class="formula-box">
+            1) s₁ = 5 km/soat · 2 soat = 10 km; s₂ = 0 km (dam olish); s₃ = 14 km<br />
+            2) s_um = 10 + 0 + 14 = 24 km<br />
+            3) t_um = 2 + 1 + 2 = 5 soat (dam olish vaqti ham qo‘shiladi!)<br />
+            4) v_o‘r = 24 km / 5 soat = 4,8 km/soat
+          </div>
+        </details>
+      </div>
+
+      <div class="problem-item">
+        <span class="problem-tag">3-masala • Tezlanish va tormozlanish</span>
+        <p>
+          <code>54 km/soat</code> tezlik bilan ketayotgan avtomobil tormoz bosilgandan so‘ng <code>3 s</code> da to‘xtadi.
+          Avtomobilning tormozlanish tezlanishi modulini va tormozlanish yo‘lini aniqlang.
+        </p>
+        <details class="solution">
+          <summary>Yechimni ko‘rish</summary>
+          <div class="formula-box">
+            1) v₀ = 54 km/soat = 15 m/s, oxirgi tezlik v = 0 m/s<br />
+            2) a = (v - v₀) / t = (0 - 15) / 3 = -5 m/s² (moduli 5 m/s²)<br />
+            3) s = v₀·t + ½·a·t² = 15·3 - 0,5·5·9 = 45 - 22,5 = 22,5 m
+          </div>
+        </details>
+      </div>
+
+      <div class="problem-item">
+        <span class="problem-tag">4-masala • Grafik tahlili</span>
+        <p>
+          Tinch holatdan <code>a = 1,5 m/s²</code> tezlanish bilan harakat boshlagan velosipedchi <code>8 s</code> da qanday tezlikka erishadi
+          va shu vaqt ichida qancha masofa bosib o‘tadi?
+        </p>
+        <details class="solution">
+          <summary>Yechimni ko‘rish</summary>
+          <div class="formula-box">
+            1) v = v₀ + a·t = 0 + 1,5 · 8 = 12 m/s<br />
+            2) s = ½·a·t² = 0,5 · 1,5 · 8² = 0,75 · 64 = 48 m
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6. Mustaqil tekshirish testi -->
+    <section class="card">
+      <h2>6. O‘z-o‘zini tekshirish testi</h2>
+
+      <div class="quiz-q">
+        <p><strong>1. Jism 4 s davomida 5 m/s o‘zgarmas tezlik bilan harakatlandi. U qanday yo‘l bosib o‘tgan?</strong></p>
+        <label><input type="radio" name="q1" value="0" /> 9 m</label>
+        <label><input type="radio" name="q1" value="1" /> 20 m</label>
+        <label><input type="radio" name="q1" value="0" /> 1,25 m</label>
+      </div>
+
+      <div class="quiz-q">
+        <p><strong>2. 36 km/soat tezlik SI tizimida nechaga teng?</strong></p>
+        <label><input type="radio" name="q2" value="0" /> 36 m/s</label>
+        <label><input type="radio" name="q2" value="1" /> 10 m/s</label>
+        <label><input type="radio" name="q2" value="0" /> 129,6 m/s</label>
+      </div>
+
+      <div class="quiz-q">
+        <p><strong>3. Tekis tezlanuvchan harakatda x(t) grafigi qanday ko‘rinishga ega bo‘ladi?</strong></p>
+        <label><input type="radio" name="q3" value="0" /> Vaqt o‘qiga parallel to‘g‘ri chiziq</label>
+        <label><input type="radio" name="q3" value="1" /> Parabola tarmog‘i</label>
+        <label><input type="radio" name="q3" value="0" /> Har doim gorizontal chiziq</label>
+      </div>
+
+      <div class="quiz-q">
+        <p><strong>4. v(t) grafigi ostidagi figuraning yuzi nimani ifodalaydi?</strong></p>
+        <label><input type="radio" name="q4" value="1" /> Jism bosib o‘tgan yo‘lni</label>
+        <label><input type="radio" name="q4" value="0" /> Jismning massasini</label>
+        <label><input type="radio" name="q4" value="0" /> Tezlanishning o‘zgarishini</label>
+      </div>
+
+      <button id="checkQuizBtn">Natijani tekshirish</button>
+      <div class="quiz-result" id="quizResult"></div>
+    </section>
+  </div>
+
+  <script>
+    /* ================= 1-SIMULYATSIYA: ARAVACHA ================= */
+    const canvas = document.getElementById("simCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const v0Slider = document.getElementById("v0Slider");
+    const aSlider = document.getElementById("aSlider");
+    const scaleSlider = document.getElementById("scaleSlider");
+
+    const v0Label = document.getElementById("v0Label");
+    const aLabel = document.getElementById("aLabel");
+    const scaleLabel = document.getElementById("scaleLabel");
+
+    const tVal = document.getElementById("tVal");
+    const vVal = document.getElementById("vVal");
+    const sVal = document.getElementById("sVal");
+    const aVal = document.getElementById("aVal");
+    const narrationBox = document.getElementById("narrationBox");
+
+    let running = true;
+    let t = 0;
+    let s = 0;
+    let v = parseFloat(v0Slider.value);
+
+    function syncLabels() {
+      const v0 = parseFloat(v0Slider.value);
+      const a = parseFloat(aSlider.value);
+      const sc = parseFloat(scaleSlider.value);
+      v0Label.textContent = `${v0.toFixed(1)} m/s`;
+      aLabel.textContent = `${a.toFixed(1)} m/s²`;
+      scaleLabel.textContent = `${sc.toFixed(1)}×`;
+      aVal.textContent = `${a.toFixed(1)} m/s²`;
+    }
+
+    function resetSim(customV0, customA) {
+      if (typeof customV0 === "number") v0Slider.value = customV0;
+      if (typeof customA === "number") aSlider.value = customA;
+      syncLabels();
+      t = 0;
+      s = 0;
+      v = parseFloat(v0Slider.value);
+      running = true;
+      updateTelemetry();
+    }
+
+    function updateTelemetry() {
+      tVal.textContent = `${t.toFixed(2)} s`;
+      vVal.textContent = `${v.toFixed(1)} m/s`;
+      sVal.textContent = `${Math.max(0, s).toFixed(1)} m`;
+    }
+
+    function drawScene() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let x = 50; x < canvas.width; x += 50) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height - 60);
+        ctx.stroke();
+      }
+
+      const trackY = canvas.height - 60;
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(24, trackY);
+      ctx.lineTo(canvas.width - 24, trackY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "12px sans-serif";
+      for (let m = 0; m <= 100; m += 20) {
+        const px = 40 + m * 5;
+        if (px < canvas.width - 30) ctx.fillText(`${m}m`, px - 8, trackY + 20);
+      }
+
+      const visualMeters = ((Math.max(0, s) % 100) + 100) % 100;
+      const cartX = 40 + visualMeters * 5;
+      const cartY = trackY - 28;
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.roundRect(cartX - 24, cartY - 14, 48, 22, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.arc(cartX - 13, trackY - 5, 6, 0, Math.PI * 2);
+      ctx.arc(cartX + 13, trackY - 5, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      const vecLen = Math.max(-90, Math.min(90, v * 5));
+      if (Math.abs(vecLen) > 2) {
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cartX, cartY - 24);
+        ctx.lineTo(cartX + vecLen, cartY - 24);
+        ctx.stroke();
+
+        ctx.fillStyle = "#34d399";
+        ctx.fillText(`v = ${v.toFixed(1)} m/s`, cartX - 26, cartY - 32);
+      }
+    }
+
+    [v0Slider, aSlider, scaleSlider].forEach((el) => el.addEventListener("input", () => resetSim()));
+    document.getElementById("toggleBtn").addEventListener("click", () => { running = !running; });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      resetSim(2, 2);
+      narrationBox.innerHTML = "<strong>Holat:</strong> Boshlang‘ich qiymatlar (v₀ = 2.0 m/s, a = 2.0 m/s²) tiklandi.";
+    });
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      resetSim(0, 4);
+      narrationBox.innerHTML =
+        "<strong>1-bosqich (Tezlanuvchi harakat):</strong> v₀ = 0 m/s va a = 4.0 m/s² holatda tezlik har soniyada 4 m/s ga ortadi.";
+      setTimeout(() => {
+        resetSim(10, -2.5);
+        narrationBox.innerHTML =
+          "<strong>2-bosqich (Sekinlanuvchi harakat):</strong> Endi v₀ = 10 m/s, a = -2.5 m/s² — aravacha sekinlashib, 4 soniyada to‘xtaydi.";
+      }, 3500);
+    });
+
+    /* ================= 2-SIMULYATSIYA: x(t) VA v(t) GRAFIKLARI ================= */
+    const gCanvas = document.getElementById("graphCanvas");
+    const gCtx = gCanvas.getContext("2d");
+
+    const vaSlider = document.getElementById("vaSlider");
+    const abSlider = document.getElementById("abSlider");
+    const vaLabel = document.getElementById("vaLabel");
+    const abLabel = document.getElementById("abLabel");
+
+    const gTimeVal = document.getElementById("gTimeVal");
+    const gXaVal = document.getElementById("gXaVal");
+    const gXbVal = document.getElementById("gXbVal");
+    const gVbVal = document.getElementById("gVbVal");
+    const graphNarration = document.getElementById("graphNarration");
+
+    let gRunning = true;
+    let gt = 0;
+    const maxTime = 12;
+
+    function syncGraphLabels() {
+      vaLabel.textContent = `${parseFloat(vaSlider.value).toFixed(1)} m/s`;
+      abLabel.textContent = `${parseFloat(abSlider.value).toFixed(1)} m/s²`;
+    }
+
+    function resetGraphSim(customVa, customAb) {
+      if (typeof customVa === "number") vaSlider.value = customVa;
+      if (typeof customAb === "number") abSlider.value = customAb;
+      syncGraphLabels();
+      gt = 0;
+      gRunning = true;
+    }
+
+    function drawPlotBox(x0, y0, w, h, title, yMax, yUnit) {
+      gCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      gCtx.lineWidth = 1;
+      gCtx.strokeRect(x0, y0, w, h);
+
+      gCtx.fillStyle = "#e2e8f0";
+      gCtx.font = "bold 12px sans-serif";
+      gCtx.fillText(title, x0 + 8, y0 + 16);
+
+      gCtx.fillStyle = "#94a3b8";
+      gCtx.font = "11px sans-serif";
+      gCtx.fillText(`${yMax} ${yUnit}`, x0 + 6, y0 + 30);
+      gCtx.fillText(`0`, x0 + 6, y0 + h - 6);
+      gCtx.fillText(`${maxTime} s`, x0 + w - 28, y0 + h - 6);
+    }
+
+    function drawGraphScene() {
+      gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+
+      const va = parseFloat(vaSlider.value);
+      const ab = parseFloat(abSlider.value);
+
+      const xa = va * gt;
+      const xb = 0.5 * ab * gt * gt;
+      const vb = ab * gt;
+
+      gTimeVal.textContent = `${gt.toFixed(1)} s`;
+      gXaVal.textContent = `${xa.toFixed(1)} m`;
+      gXbVal.textContent = `${xb.toFixed(1)} m`;
+      gVbVal.textContent = `${vb.toFixed(1)} m/s`;
+
+      // Yuqori qism: Ikki jismning yo'lakdagi poygasi
+      const laneA = 44;
+      const laneB = 82;
+      const trackStart = 50;
+      const trackWidth = gCanvas.width - 80;
+      const maxTrackDist = 180;
+
+      gCtx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+      gCtx.beginPath();
+      gCtx.moveTo(trackStart, laneA + 12);
+      gCtx.lineTo(trackStart + trackWidth, laneA + 12);
+      gCtx.moveTo(trackStart, laneB + 12);
+      gCtx.lineTo(trackStart + trackWidth, laneB + 12);
+      gCtx.stroke();
+
+      const posAx = trackStart + Math.min(1, xa / maxTrackDist) * trackWidth;
+      const posBx = trackStart + Math.min(1, xb / maxTrackDist) * trackWidth;
+
+      // A jism (ko'k)
+      gCtx.fillStyle = "#38bdf8";
+      gCtx.fillRect(posAx - 14, laneA - 6, 28, 14);
+      gCtx.fillText("A", 24, laneA + 5);
+
+      // B jism (yashil)
+      gCtx.fillStyle = "#34d399";
+      gCtx.fillRect(posBx - 14, laneB - 6, 28, 14);
+      gCtx.fillText("B", 24, laneB + 5);
+
+      // Pastki chap grafik: x(t)
+      const p1x = 24, p1y = 120, pw = 295, ph = 245;
+      const xMax = 180;
+      drawPlotBox(p1x, p1y, pw, ph, "x(t) — Koordinata grafigi", xMax, "m");
+
+      // A jism x(t) (to'g'ri chiziq)
+      gCtx.strokeStyle = "#38bdf8";
+      gCtx.lineWidth = 2.5;
+      gCtx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const ti = (gt * i) / 60;
+        const xi = Math.min(xMax, va * ti);
+        const px = p1x + (ti / maxTime) * pw;
+        const py = p1y + ph - (xi / xMax) * ph;
+        if (i === 0) gCtx.moveTo(px, py); else gCtx.lineTo(px, py);
+      }
+      gCtx.stroke();
+
+      // B jism x(t) (parabola)
+      gCtx.strokeStyle = "#34d399";
+      gCtx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const ti = (gt * i) / 60;
+        const xi = Math.min(xMax, 0.5 * ab * ti * ti);
+        const px = p1x + (ti / maxTime) * pw;
+        const py = p1y + ph - (xi / xMax) * ph;
+        if (i === 0) gCtx.moveTo(px, py); else gCtx.lineTo(px, py);
+      }
+      gCtx.stroke();
+
+      // Pastki o'ng grafik: v(t)
+      const p2x = 340, p2y = 120;
+      const vMax = 40;
+      drawPlotBox(p2x, p2y, pw, ph, "v(t) — Tezlik grafigi", vMax, "m/s");
+
+      // A jism v(t) (gorizontal to'g'ri chiziq)
+      gCtx.strokeStyle = "#38bdf8";
+      gCtx.beginPath();
+      const yVa = p2y + ph - (Math.min(vMax, va) / vMax) * ph;
+      gCtx.moveTo(p2x, yVa);
+      gCtx.lineTo(p2x + (gt / maxTime) * pw, yVa);
+      gCtx.stroke();
+
+      // B jism v(t) (qiya to'g'ri chiziq)
+      gCtx.strokeStyle = "#34d399";
+      gCtx.beginPath();
+      gCtx.moveTo(p2x, p2y + ph);
+      const yVb = p2y + ph - (Math.min(vMax, vb) / vMax) * ph;
+      gCtx.lineTo(p2x + (gt / maxTime) * pw, yVb);
+      gCtx.stroke();
+    }
+
+    vaSlider.addEventListener("input", () => resetGraphSim());
+    abSlider.addEventListener("input", () => resetGraphSim());
+    document.getElementById("gToggleBtn").addEventListener("click", () => { gRunning = !gRunning; });
+    document.getElementById("gResetBtn").addEventListener("click", () => {
+      resetGraphSim();
+      graphNarration.innerHTML = "<strong>Grafik tahlili:</strong> Grafik noldan qayta chizilmoqda.";
+    });
+    document.getElementById("gCatchBtn").addEventListener("click", () => {
+      resetGraphSim(8, 2);
+      graphNarration.innerHTML =
+        "<strong>Quvib yetish ssenariysi:</strong> v_A = 8 m/s va a_B = 2 m/s². B jism <code>t = 4 s</code> da A bilan teng tezlikka (8 m/s) erishadi, <code>t = 8 s</code> da (64 m masofada) esa A jismni quvib yetadi!";
+    });
+
+    /* ================= UMUMIY ANIMATSIYA SIKLI ================= */
+    let lastTime = performance.now();
+    function mainLoop(now) {
+      const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (running) {
+        const dt = rawDt * parseFloat(scaleSlider.value);
+        const a = parseFloat(aSlider.value);
+        const v0 = parseFloat(v0Slider.value);
+        t += dt;
+        v = Math.max(0, v0 + a * t);
+        s = Math.max(0, v0 * t + 0.5 * a * t * t);
+        updateTelemetry();
+      }
+      drawScene();
+
+      if (gRunning) {
+        gt += rawDt;
+        if (gt >= maxTime) gt = maxTime;
+      }
+      drawGraphScene();
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    /* ================= TEST TEKSHIRISH ================= */
+    document.getElementById("checkQuizBtn").addEventListener("click", () => {
+      let score = 0;
+      ["q1", "q2", "q3", "q4"].forEach((name) => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if (checked) score += parseInt(checked.value, 10);
+      });
+      document.getElementById("quizResult").textContent =
+        `Sizning natijangiz: 4 ta savoldan ${score} tasi to‘g‘ri.`;
+    });
+
+    syncLabels();
+    syncGraphLabels();
+    updateTelemetry();
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>
